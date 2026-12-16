@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest"
 import convertMahjongTiles, {
-  type Token,
   renderTokens,
+  type Token,
   tokenize,
-} from "../../src/logics/convertMahjongTiles"
-import * as consts from "../../src/meta"
+} from "../../src/logics/convertMahjongTiles.ts"
+import * as consts from "../../src/meta.ts"
 
 type Edge = "start" | "end" | "both" | "none"
 

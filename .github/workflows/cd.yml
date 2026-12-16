@@ -12,48 +12,48 @@ jobs:
   cd:
     runs-on: ubuntu-latest
     steps:
-    - name: checkout code
-      uses: actions/checkout@v4
-    - name: setup pnpm
-      uses: pnpm/action-setup@v4
-      with:
-        # mise.toml および package.json の packageManager と揃える
-        version: 12.29.0
-    - name: setup node
-      uses: actions/setup-node@v4
-      with:
-        # mise.toml の Node.js 24.24.0 と揃える
-        node-version: 24.24.0
-        cache: pnpm
-    - name: exec install
-      run: pnpm install --frozen-lockfile
-    - name: exec build
-      run: pnpm run build
-    - name: read package info
-      id: info
-      run: |
-        node --input-type=module <<'EOF'
-        import { appendFileSync, readFileSync } from "node:fs"
+      - name: checkout code
+        uses: actions/checkout@v4
+      - name: setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          # mise.toml および package.json の packageManager と揃える
+          version: 12.29.0
+      - name: setup node
+        uses: actions/setup-node@v4
+        with:
+          # mise.toml の Node.js 24.24.0 と揃える
+          node-version: 24.24.0
+          cache: pnpm
+      - name: exec install
+        run: pnpm install --frozen-lockfile
+      - name: exec build
+        run: pnpm run build
+      - name: read package info
+        id: info
+        run: |
+          node --input-type=module <<'EOF'
+          import { appendFileSync, readFileSync } from "node:fs"
 
-        const pkg = JSON.parse(readFileSync("package.json", "utf8"))
-        const output = process.env.GITHUB_OUTPUT
-        if (!output) {
-          throw new Error("GITHUB_OUTPUT が未設定です")
-        }
-        appendFileSync(
-          output,
-          `name=${pkg.name}\nversion=v${pkg.version}\nfile=${pkg.name}_v${pkg.version}.zip\n`,
-        )
-        EOF
-    - name: rename dist
-      run: mv dist ${{ steps.info.outputs.name }}
-    - name: zip dist
-      run: zip -r ${{ steps.info.outputs.file }} ${{ steps.info.outputs.name }}
-    - name: create release
-      uses: softprops/action-gh-release@v2
-      with:
-        draft: true
-        name: ${{ steps.info.outputs.version }}
-        tag_name: ${{ steps.info.outputs.version }}
-        body: ${{ steps.info.outputs.version }}
-        files: ${{ steps.info.outputs.file }}
+          const pkg = JSON.parse(readFileSync("package.json", "utf8"))
+          const output = process.env.GITHUB_OUTPUT
+          if (!output) {
+            throw new Error("GITHUB_OUTPUT が未設定です")
+          }
+          appendFileSync(
+            output,
+            `name=${pkg.name}\nversion=v${pkg.version}\nfile=${pkg.name}_v${pkg.version}.zip\n`,
+          )
+          EOF
+      - name: rename dist
+        run: mv dist ${{ steps.info.outputs.name }}
+      - name: zip dist
+        run: zip -r ${{ steps.info.outputs.file }} ${{ steps.info.outputs.name }}
+      - name: create release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: ${{ steps.info.outputs.version }}
+          tag_name: ${{ steps.info.outputs.version }}
+          body: ${{ steps.info.outputs.version }}
+          files: ${{ steps.info.outputs.file }}
