@@ -1,10 +1,15 @@
-.margin {
-  margin-right: 4px;
-}
-
 .pai {
   margin-top: 2px;
   margin-bottom: 2px;
+}
+
+/* 牌の塊が文字や他要素に接する側だけ余白を取る。 */
+.mjp-start {
+  margin-left: 4px;
+}
+
+.mjp-end {
+  margin-right: 4px;
 }
 
 /* サイズ調整はここの数値を書き換えてください。 */
