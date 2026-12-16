@@ -1,181 +1,317 @@
 import { describe, expect, test } from "vitest"
 import convertMahjongTiles, {
-  addImageMargin,
-  createImg,
-  replaceHanHonorPattern,
-  replaceHanSuitedPattern,
-  replaceMpszHonorPattern,
-  replaceMpszSuitedPattern,
+  type Token,
+  renderTokens,
+  tokenize,
 } from "../../src/logics/convertMahjongTiles"
 import * as consts from "../../src/meta"
-import { createSpan } from "../../src/utils/dom"
 
-function createSpanWithMargin(content: string) {
-  return `<span class="margin">${content}</span>`
+type Edge = "start" | "end" | "both" | "none"
+
+function text(value: string): Token {
+  return { type: "text", value }
 }
 
-function createImgWithMargin(tile: string) {
-  const src = `${consts.PLUGIN_WEB_EP}/images/${tile}.png`
-  return `<img src="${src}" alt="${tile}" class="pai margin">`
+function tile(id: string): Token {
+  return { type: "tile", tile: id }
 }
 
-describe("convertMahjongTiles/convertMahjongTiles", () => {
-  test.each([
-    [
-      "テスト1m2zテスト",
-      `${createSpanWithMargin("テスト")}${createImg("m1")}${createImgWithMargin("z2")}${createSpan("テスト")}`,
-    ],
-    [
-      "テスト1m２筒テスト",
-      `${createSpanWithMargin("テスト")}${createImg("m1")}${createImgWithMargin("p2")}${createSpan("テスト")}`,
-    ],
-    [
-      "テスト1m南テスト",
-      `${createSpanWithMargin("テスト")}${createImg("m1")}${createImgWithMargin("z2")}${createSpan("テスト")}`,
-    ],
-  ])("麻雀牌が画像に変換されること", (text, expected) => {
-    const actual = convertMahjongTiles(text)
+function sep(value = "-"): Token {
+  return { type: "sep", value }
+}
 
-    expect(actual).toBe(expected)
+function img(id: string, edge: Edge = "none"): string {
+  const classes = ["pai"]
+  if (edge === "start" || edge === "both") classes.push("mjp-start")
+  if (edge === "end" || edge === "both") classes.push("mjp-end")
+  const src = `${consts.PLUGIN_WEB_EP}/images/${id}.png`
+  return `<img src="${src}" alt="${id}" class="${classes.join(" ")}">`
+}
+
+function run(ids: string[], edge: Edge = "none"): string {
+  return ids
+    .map((id, index) => {
+      const start = (edge === "start" || edge === "both") && index === 0
+      const end =
+        (edge === "end" || edge === "both") && index === ids.length - 1
+      const current: Edge =
+        start && end ? "both" : start ? "start" : end ? "end" : "none"
+      return img(id, current)
+    })
+    .join("")
+}
+
+const honors = ["東", "南", "西", "北", "白", "發", "中"]
+
+describe("tokenize", () => {
+  test.each<[string, Token[]]>([
+    ["123p45m", ["p1", "p2", "p3", "m4", "m5"].map((id) => tile(id))],
+    ["t123p", [text("t123p")]],
+    ["456pt", [text("456pt")]],
+    ["123pt45m", [text("123pt45m")]],
+    ["abc123mdef", [text("abc123mdef")]],
+    ["100m", ["m1", "m0", "m0"].map((id) => tile(id))],
+    ["v1.2m", [text("v1."), tile("m2")]],
+    ["0m", [tile("m0")]],
+    ["赤5p", [tile("p0")]],
+    ["123z", ["z1", "z2", "z3"].map((id) => tile(id))],
+    ["0z", [text("0z")]],
+    ["8z", [text("8z")]],
+    ["9z", [text("9z")]],
+    ["赤5z", [text("赤5z")]],
+    ["ｒ五z", [text("ｒ五z")]],
+    ["10z", [text("10z")]],
+    ["18z", [text("18z")]],
+    [
+      "東南西北白發中",
+      ["z1", "z2", "z3", "z4", "z5", "z6", "z7"].map((id) => tile(id)),
+    ],
+    ["発", [text("発")]],
+    ["発發発", [text("発"), tile("z6"), text("発")]],
+    ["コーヒー", [text("コーヒー")]],
+    ["ラーメン", [text("ラーメン")]],
+    ["東ー南", [tile("z1"), sep(), tile("z2")]],
+    ["東ーコーヒー", [tile("z1"), text("ーコーヒー")]],
+    ["ー東", [text("ー"), tile("z1")]],
+    ["東コーヒー", [tile("z1"), text("コーヒー")]],
+    [
+      "123p 45m",
+      [tile("p1"), tile("p2"), tile("p3"), text(" "), tile("m4"), tile("m5")],
+    ],
+    [
+      "テスト123pテスト",
+      [text("テスト"), tile("p1"), tile("p2"), tile("p3"), text("テスト")],
+    ],
+    ["1mr5p", [tile("m1"), tile("p0")]],
+    ["1-2m", [tile("m1"), sep(), tile("m2")]],
+    ["1ー２ｍ", [tile("m1"), sep(), tile("m2")]],
+    ["一二三萬", [tile("m1"), tile("m2"), tile("m3")]],
+    ["ｒ五筒", [tile("p0")]],
+    ["赤五索", [tile("s0")]],
+    ["〇萬", [tile("m0")]],
+    ["12mp", [text("12mp")]],
+    ["12zp", [text("12zp")]],
+    ["1mp", [text("1mp")]],
+    ["1mr", [text("1mr")]],
+    ["二m", [text("二m")]],
+    ["赤五m", [text("赤五m")]],
+    [
+      "https://example.com/123p45m?q=1&amp;y=9z",
+      [text("https://example.com/123p45m?q=1&amp;y=9z")],
+    ],
+    [
+      "see https://example.com/12m now",
+      [text("see https://example.com/12m now")],
+    ],
+    [
+      "http://example.com/a?x=1&amp;y=2m 3s",
+      [text("http://example.com/a?x=1&amp;y=2m "), tile("s3")],
+    ],
+    ["1mhttps://example.com/2p", [text("1mhttps://example.com/2p")]],
+    ["123p45mt", [text("123p45mt")]],
+    ["a東1mb", [text("a東1mb")]],
+  ])("トークン化: %s", (input, expected) => {
+    expect(tokenize(input)).toEqual(expected)
   })
 
-  test("URLが変換されないこと", () => {
-    const text = "テストhttps://example.com/12mテスト"
-
-    const actual = convertMahjongTiles(text)
-    const expected = `${createSpan("テスト")}${createSpan("https://example.com/12m")}${createSpan("テスト")}`
-
-    expect(actual).toBe(expected)
-  })
-
-  test("imgタグの中が変換されないこと", () => {
-    const text = 'テスト<img src="https://example.com/12m">テスト'
-
-    const actual = convertMahjongTiles(text)
-    const expected = `${createSpan("テスト")}<img src="https://example.com/12m">${createSpan("テスト")}`
-
-    expect(actual).toBe(expected)
-  })
-
-  test.each([
-    [
-      "テスト&lt;style&gt;* { color: red; }&lt;/style&gt;テスト",
-      `${createSpan("テスト&lt;style&gt;* { color: red; }&lt;/style&gt;テスト")}`,
-    ],
-    [
-      "テスト<span>&lt;style&gt;* { color: red; }&lt;/style&gt;</span>テスト",
-      `${createSpan("テスト")}<span>&lt;style&gt;* { color: red; }&lt;/style&gt;</span>${createSpan("テスト")}`,
-    ],
-  ])("サニタイズされたタグが復元されないこと", (text, expected) => {
-    const actual = convertMahjongTiles(text)
-
-    expect(actual).toBe(expected)
+  test("漢数字の字牌は1文字ずつ牌になる", () => {
+    for (const [index, char] of honors.entries()) {
+      expect(tokenize(char)).toEqual([tile(`z${index + 1}`)])
+    }
   })
 })
 
-describe("convertMahjongTiles/addImageMargin", () => {
-  test("麻雀牌が隣り合わないときにマージンが入ること", () => {
-    const text = `${createSpan("テスト")}${createImg("m1")}${createImg("m2")}${createSpan("テスト")}`
+describe("renderTokens", () => {
+  test("前後の文字に接する塊だけ余白クラスが付く", () => {
+    const actual = renderTokens([
+      text("あ"),
+      tile("m1"),
+      tile("m2"),
+      sep(),
+      tile("m3"),
+      text("い"),
+    ])
+    expect(actual).toBe(
+      `あ${img("m1", "start")}${img("m2")}-${img("m3", "end")}い`,
+    )
+  })
 
-    const actual = addImageMargin(text)
-    const expected = `${createSpanWithMargin("テスト")}${createImg("m1")}${createImgWithMargin("m2")}${createSpan("テスト")}`
+  test("タグに接する側へ余白クラスが付く", () => {
+    const actual = renderTokens([
+      { type: "tag", value: "<br>" },
+      tile("z1"),
+      tile("z2"),
+      text(" "),
+    ])
+    expect(actual).toBe(`<br>${img("z1", "start")}${img("z2")} `)
+  })
 
-    expect(actual).toBe(expected)
+  test("コメント全体が牌だけのときは余白クラスを付けない", () => {
+    expect(renderTokens([tile("p1"), tile("p2")])).toBe(
+      `${img("p1")}${img("p2")}`,
+    )
   })
 })
 
-describe("convertMahjongTiles/replaceMpszSuitedPattern", () => {
-  test.each([
-    ["テスト12mテスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト1２mテスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト12ｍテスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト1m2pテスト", `テスト${createImg("m1")}${createImg("p2")}テスト`],
-    ["テスト1赤5mテスト", `テスト${createImg("m1")}${createImg("m0")}テスト`],
-    ["テスト1mr5pテスト", `テスト${createImg("m1")}${createImg("p0")}テスト`],
+describe("convertMahjongTiles", () => {
+  test.each<[string, string]>([
+    ["123p45m", run(["p1", "p2", "p3", "m4", "m5"])],
+    ["t123p", "t123p"],
+    ["456pt", "456pt"],
+    ["123pt45m", "123pt45m"],
+    ["abc123mdef", "abc123mdef"],
+    ["100m", run(["m1", "m0", "m0"])],
+    ["v1.2m", `v1.${img("m2", "start")}`],
+    ["0m", img("m0")],
+    ["赤5p", img("p0")],
+    ["赤５ｍ", img("m0")],
+    ["r5s", img("s0")],
+    ["ｒ５ｐ", img("p0")],
+    ["123z", run(["z1", "z2", "z3"])],
+    ["１２ｚ", run(["z1", "z2"])],
+    ["0z", "0z"],
+    ["8z", "8z"],
+    ["9z", "9z"],
+    ["赤5z", "赤5z"],
+    ["０ｚ", "０ｚ"],
+    ["８ｚ", "８ｚ"],
+    ["９ｚ", "９ｚ"],
+    ["08z", "08z"],
+    ["10z", "10z"],
+    ["18z", "18z"],
+    ["r5z", "r5z"],
+    ["123p 45m", `${run(["p1", "p2", "p3"])} ${run(["m4", "m5"])}`],
+    ["テスト123pテスト", `テスト${run(["p1", "p2", "p3"], "both")}テスト`],
+    ["テスト1m2zテスト", `テスト${run(["m1", "z2"], "both")}テスト`],
+    ["テスト1m２筒テスト", `テスト${run(["m1", "p2"], "both")}テスト`],
+    ["テスト1m南テスト", `テスト${run(["m1", "z2"], "both")}テスト`],
+    ["テスト1赤5mテスト", `テスト${run(["m1", "m0"], "both")}テスト`],
+    ["テスト1mr5pテスト", `テスト${run(["m1", "p0"], "both")}テスト`],
+    ["テスト1萬ｒ五筒テスト", `テスト${run(["m1", "p0"], "both")}テスト`],
     [
       "テスト1ー２ｍテスト",
-      `テスト${createImg("m1")}-${createImg("m2")}テスト`,
-    ],
-  ])("MPSZ形式数牌が変換されること", (text, expected) => {
-    const actual = replaceMpszSuitedPattern(text)
-
-    expect(actual).toBe(expected)
-  })
-
-  test("r以外の文字が続くときは変換されないこと", () => {
-    const text = "テスト12mpテスト"
-
-    const actual = replaceMpszSuitedPattern(text)
-    const expected = "テスト12mpテスト"
-
-    expect(actual).toBe(expected)
-  })
-})
-
-describe("convertMahjongTiles/replaceMpszHonorPattern", () => {
-  test.each([
-    ["テスト12zテスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
-    ["テスト1２zテスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
-    ["テスト12ｚテスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
-    [
-      "テスト1ー２ｚテスト",
-      `テスト${createImg("z1")}-${createImg("z2")}テスト`,
-    ],
-  ])("MPSZ形式字牌が変換されること", (text, expected) => {
-    const actual = replaceMpszHonorPattern(text)
-
-    expect(actual).toBe(expected)
-  })
-
-  test("r以外の文字が続くときは変換されないこと", () => {
-    const text = "テスト12zpテスト"
-
-    const actual = replaceMpszHonorPattern(text)
-    const expected = "テスト12zpテスト"
-
-    expect(actual).toBe(expected)
-  })
-
-  test("8以上の数字は変換されないこと", () => {
-    const text = "テスト08zテスト"
-
-    const actual = replaceMpszHonorPattern(text)
-    const expected = "テスト08zテスト"
-
-    expect(actual).toBe(expected)
-  })
-})
-
-describe("convertMahjongTiles/replaceHanSuitedPattern", () => {
-  test.each([
-    ["テスト12萬テスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト1２萬テスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト1二萬テスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
-    ["テスト1萬2筒テスト", `テスト${createImg("m1")}${createImg("p2")}テスト`],
-    ["テスト1赤5萬テスト", `テスト${createImg("m1")}${createImg("m0")}テスト`],
-    [
-      "テスト1萬ｒ五筒テスト",
-      `テスト${createImg("m1")}${createImg("p0")}テスト`,
+      `テスト${img("m1", "start")}-${img("m2", "end")}テスト`,
     ],
     [
       "テスト1ー二萬テスト",
-      `テスト${createImg("m1")}-${createImg("m2")}テスト`,
+      `テスト${img("m1", "start")}-${img("m2", "end")}テスト`,
     ],
-  ])("漢字形式数牌が変換されること", (text, expected) => {
-    const actual = replaceHanSuitedPattern(text)
-
-    expect(actual).toBe(expected)
+    [
+      "テスト東ー南テスト",
+      `テスト${img("z1", "start")}-${img("z2", "end")}テスト`,
+    ],
+    ["東ー南", `${img("z1")}-${img("z2")}`],
+    ["東南西北白發中", run(["z1", "z2", "z3", "z4", "z5", "z6", "z7"])],
+    ["発", "発"],
+    ["発發発", `発${img("z6", "both")}発`],
+    ["コーヒー", "コーヒー"],
+    ["ラーメン", "ラーメン"],
+    ["東ーコーヒー", `${img("z1", "end")}ーコーヒー`],
+    ["コーヒー東", `コーヒー${img("z1", "start")}`],
+    ["12mp", "12mp"],
+    ["12zp", "12zp"],
+    ["1mp", "1mp"],
+    ["1mr", "1mr"],
+    ["二m", "二m"],
+    ["一二萬", run(["m1", "m2"])],
+    ["〇筒", img("p0")],
+    ["https://example.com/123p", "https://example.com/123p"],
+    [
+      "テストhttps://example.com/12mテスト",
+      "テストhttps://example.com/12mテスト",
+    ],
+    ["http://example.com/a?x=1&amp;y=2m", "http://example.com/a?x=1&amp;y=2m"],
+    [
+      "https://example.com/123p45m?q=1&amp;y=9z 1m",
+      `https://example.com/123p45m?q=1&amp;y=9z ${img("m1", "start")}`,
+    ],
+    ["1mhttps://example.com/2p", "1mhttps://example.com/2p"],
+    ["1m https://example.com/2p", `${img("m1", "end")} https://example.com/2p`],
+  ])("変換: %s", (input, expected) => {
+    expect(convertMahjongTiles(input)).toBe(expected)
+    expect(convertMahjongTiles(input)).not.toContain("undefined")
   })
-})
 
-describe("convertMahjongTiles/replaceHanHonorPattern", () => {
-  test.each([
-    ["テスト東南テスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
-    ["テスト東ー南テスト", `テスト${createImg("z1")}-${createImg("z2")}テスト`],
-    ["テスト發-発テスト", `テスト${createImg("z6")}-${createImg("z6")}テスト`],
-  ])("漢字形式数牌が変換されること", (text, expected) => {
-    const actual = replaceHanHonorPattern(text)
+  test("漢数字の字牌は1文字でも変換し、発は変換しない", () => {
+    for (const [index, char] of honors.entries()) {
+      expect(convertMahjongTiles(`前${char}後`)).toBe(
+        `前${img(`z${index + 1}`, "both")}後`,
+      )
+    }
+    expect(convertMahjongTiles("出発した")).toBe("出発した")
+  })
 
-    expect(actual).toBe(expected)
+  test("牌が無ければ文字列を無加工で返す", () => {
+    const samples = [
+      "",
+      "ただのコメント",
+      "コーヒーとラーメン",
+      "テスト&lt;style&gt;* { color: red; }&lt;/style&gt;テスト",
+      "テスト<span>&lt;style&gt;* { color: red; }&lt;/style&gt;</span>テスト",
+      "a&amp;b",
+      `<span title="a>b">発</span>`,
+      "<!-- 東 -->発",
+    ]
+    for (const sample of samples) {
+      expect(convertMahjongTiles(sample)).toBe(sample)
+      expect(convertMahjongTiles(sample)).not.toContain("mjp-")
+    }
+  })
+
+  test("牌を変換してもテキストを span で包まない", () => {
+    const actual = convertMahjongTiles("テスト123p45mテスト")
+    expect(actual).not.toContain("<span")
+    expect(actual).not.toContain("margin")
+    expect(actual).toContain("mjp-start")
+    expect(actual).toContain("mjp-end")
+  })
+
+  test.each<[string, string]>([
+    ["1m2p", run(["m1", "p2"])],
+    ["テスト1m", `テスト${img("m1", "start")}`],
+    ["1mテスト", `${img("m1", "end")}テスト`],
+    ["テスト1mテスト", `テスト${img("m1", "both")}テスト`],
+    ["あ12mい", `あ${run(["m1", "m2"], "both")}い`],
+    ["1mテスト2p", `${img("m1", "end")}テスト${img("p2", "start")}`],
+    ["1m 2p", `${img("m1")} ${img("p2")}`],
+    [" 1m", ` ${img("m1")}`],
+    ["1m ", `${img("m1")} `],
+    ["<span>x</span>1m", `<span>x</span>${img("m1", "start")}`],
+    ["1m<span>x</span>", `${img("m1", "end")}<span>x</span>`],
+    ["<b>x</b>12m<i>y</i>", `<b>x</b>${run(["m1", "m2"], "both")}<i>y</i>`],
+    ["<br>1m", `<br>${img("m1", "start")}`],
+    ["1m<br/>", `${img("m1", "end")}<br/>`],
+    [
+      `<span title="a>b">1m</span>2p`,
+      `<span title="a>b">1m</span>${img("p2", "start")}`,
+    ],
+    [
+      `<a href="https://example.com/123p">link</a>南`,
+      `<a href="https://example.com/123p">link</a>${img("z2", "start")}`,
+    ],
+    ["前<span>1m</span>2p後", `前<span>1m</span>${img("p2", "both")}後`],
+    [
+      `前<a href="https://example.com/1m">ここ</a>後`,
+      `前<a href="https://example.com/1m">ここ</a>後`,
+    ],
+    [
+      "<div><span>東</span>南</div>西",
+      `<div><span>東</span>南</div>${img("z3", "start")}`,
+    ],
+    ["<!-- 東 -->南", `<!-- 東 -->${img("z2", "start")}`],
+    ["<span>1m", "<span>1m"],
+    [
+      `テスト<img src="https://example.com/12m">1mテスト`,
+      `テスト<img src="https://example.com/12m">${img("m1", "both")}テスト`,
+    ],
+    ["テスト&lt;1m&gt;テスト", `テスト&lt;${img("m1", "both")}&gt;テスト`],
+    ["テスト&amp;1m", `テスト&amp;${img("m1", "start")}`],
+  ])("HTMLと余白: %s", (input, expected) => {
+    expect(convertMahjongTiles(input)).toBe(expected)
+  })
+
+  test("2回変換しても結果が変わらない", () => {
+    const once = convertMahjongTiles("テスト1m<b>2p</b>東ー南")
+    expect(convertMahjongTiles(once)).toBe(once)
   })
 })
