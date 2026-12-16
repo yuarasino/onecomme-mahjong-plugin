@@ -1,6 +1,5 @@
 export type HtmlPart =
-  | { type: "text"; value: string }
-  | { type: "tag"; value: string }
+  { type: "text"; value: string } | { type: "tag"; value: string }
 
 // WHATWG HTML Living Standard の void elements。互換のため廃止済みの param を含む全14種。
 const VOID_TAGS = new Set([

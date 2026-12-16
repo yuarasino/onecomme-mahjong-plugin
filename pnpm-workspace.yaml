@@ -8,9 +8,8 @@ trustPolicy: no-downgrade
 
 # pnpm 12 は依存のインストールスクリプトを既定で拒否する。必要なものだけ許可する。
 # onlyBuiltDependencies の後継。許可したもの以外のビルドスクリプトは走らない。
+# Vite 8 は Rolldown と lightningcss の事前ビルド済みバイナリを使い、esbuild は不要。
 allowBuilds:
-  # vite / vitest が使う esbuild は postinstall でプラットフォーム別バイナリを配置する。
-  esbuild: true
   # ネイティブバイナリは optionalDependencies で入り、postinstall は存在確認のみ。
   "@biomejs/biome": false
   # preinstall はパッケージマネージャ検査 (npx only-allow pnpm) だけで、型と実行には不要。

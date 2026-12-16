@@ -1,5 +1,5 @@
-import { PLUGIN_WEB_EP } from "../meta"
-import { splitHtml } from "../utils/splitHtml"
+import { PLUGIN_WEB_EP } from "../meta.ts"
+import { splitHtml } from "../utils/splitHtml.ts"
 
 export type Token =
   | { type: "text"; value: string }
@@ -100,7 +100,7 @@ const RED_TOKENS: { raw: string; hanOnly: boolean }[] = [
 /** `-` `－` `ー` `‐` `―`。牌と牌の間にあるときだけ区切りにする。 */
 const SEPARATORS = new Set(["-", "－", "ー", "‐", "―"])
 
-const URL_PATTERN = /^https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+/
+const URL_PATTERN = /^https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/
 
 /**
  * テキストを牌・区切り・それ以外に分ける。HTML は解釈しない。

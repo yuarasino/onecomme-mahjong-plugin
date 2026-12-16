@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { splitHtml } from "../../src/utils/splitHtml"
+import { splitHtml } from "../../src/utils/splitHtml.ts"
 
 describe("splitHtml", () => {
   test.each([
