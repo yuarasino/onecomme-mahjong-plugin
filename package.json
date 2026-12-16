@@ -9,7 +9,7 @@
     "lint": "biome ci",
     "fmt": "biome check --fix --unsafe"
   },
-  "packageManager": "pnpm@9.13.2",
+  "packageManager": "pnpm@12.29.0",
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@mahjongpretty/core": "workspace:*",

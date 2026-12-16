@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - develop
+  pull_request:
+    branches:
+      - develop
+      - "release/**"
+
+permissions:
+  contents: read
 
 jobs:
   ci:
@@ -13,13 +20,17 @@ jobs:
       uses: actions/checkout@v4
     - name: setup pnpm
       uses: pnpm/action-setup@v4
+      with:
+        # mise.toml および package.json の packageManager と揃える
+        version: 12.29.0
     - name: setup node
       uses: actions/setup-node@v4
       with:
-        node-version: 22
-        cache: 'pnpm'
+        # mise.toml の Node.js 24.24.0 と揃える
+        node-version: 24.24.0
+        cache: pnpm
     - name: exec install
-      run: pnpm install
+      run: pnpm install --frozen-lockfile
     - name: exec lint
       run: pnpm run lint
     - name: exec test
