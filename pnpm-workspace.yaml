@@ -1,5 +1,4 @@
-packages:
-  - "packages/*"
+# 単一パッケージ構成。packages を省略するとルートパッケージだけが対象になる。
 
 # 公開後 24 時間 (1440 分) はインストールしない。明示すると strict が既定で有効になる。
 minimumReleaseAge: 1440
@@ -8,6 +7,7 @@ minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 
 # pnpm 12 は依存のインストールスクリプトを既定で拒否する。必要なものだけ許可する。
+# onlyBuiltDependencies の後継。許可したもの以外のビルドスクリプトは走らない。
 allowBuilds:
   # vite / vitest が使う esbuild は postinstall でプラットフォーム別バイナリを配置する。
   esbuild: true

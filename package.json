@@ -1,25 +1,40 @@
 {
-  "name": "@mahjongpretty/mahjongpretty",
+  "name": "onecomme-mahjong-plugin",
+  "version": "1.2.0",
+  "description": "コメント中の麻雀牌をイラストに置き換えるわんコメプラグイン",
+  "license": "MIT",
+  "author": "新篠ゆう",
+  "homepage": "https://yuarasino.booth.pm/items/6188675",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuarasino/onecomme-mahjong-plugin"
+  },
+  "bugs": {
+    "url": "https://github.com/yuarasino/onecomme-mahjong-plugin/issues"
+  },
   "type": "module",
   "scripts": {
-    "build": "pnpm run --filter \"*\" build",
-    "postbuild": "tsx ./scripts/postbuild.ts",
-    "infobuild": "tsx ./scripts/infobuild.ts",
-    "test": "pnpm run --filter \"*\" test",
+    "build": "vite build",
+    "postbuild": "node scripts/postbuild.ts",
+    "test": "vitest run",
     "lint": "biome ci",
-    "fmt": "biome check --fix --unsafe"
+    "fmt": "biome check --fix --unsafe",
+    "typecheck": "tsc --noEmit"
   },
   "packageManager": "pnpm@12.29.0",
   "dependencies": {
-    "@actions/core": "^1.11.1",
-    "@mahjongpretty/core": "workspace:*",
-    "fs-extra": "^11.2.0",
-    "mustache": "^4.2.0"
+    "@onecomme.com/onesdk": "9.2.0-beta.2",
+    "dom-serializer": "^2.0.0",
+    "domhandler": "^5.0.3",
+    "htmlparser2": "^9.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@types/fs-extra": "^11.0.4",
     "@types/mustache": "^4.2.5",
-    "tsx": "^4.19.2"
+    "@types/node": "^24.10.1",
+    "mustache": "^4.2.0",
+    "typescript": "^5.8.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.5"
   }
 }

@@ -1,6 +1,5 @@
-import * as consts from "@mahjongpretty/core/src/consts"
-import { deepCopy } from "@mahjongpretty/core/src/utils"
 import filter from "./filter"
+import * as consts from "./meta"
 
 import type { OnePlugin, PluginAPI } from "@onecomme.com/onesdk/types/Plugin"
 

@@ -16,18 +16,35 @@ jobs:
       uses: actions/checkout@v4
     - name: setup pnpm
       uses: pnpm/action-setup@v4
+      with:
+        # mise.toml および package.json の packageManager と揃える
+        version: 12.29.0
     - name: setup node
       uses: actions/setup-node@v4
       with:
-        node-version: 22
-        cache: 'pnpm'
+        # mise.toml の Node.js 24.24.0 と揃える
+        node-version: 24.24.0
+        cache: pnpm
     - name: exec install
-      run: pnpm install
+      run: pnpm install --frozen-lockfile
     - name: exec build
       run: pnpm run build
-    - name: info build
-      run: pnpm run infobuild
+    - name: read package info
       id: info
+      run: |
+        node --input-type=module <<'EOF'
+        import { appendFileSync, readFileSync } from "node:fs"
+
+        const pkg = JSON.parse(readFileSync("package.json", "utf8"))
+        const output = process.env.GITHUB_OUTPUT
+        if (!output) {
+          throw new Error("GITHUB_OUTPUT が未設定です")
+        }
+        appendFileSync(
+          output,
+          `name=${pkg.name}\nversion=v${pkg.version}\nfile=${pkg.name}_v${pkg.version}.zip\n`,
+        )
+        EOF
     - name: rename dist
       run: mv dist ${{ steps.info.outputs.name }}
     - name: zip dist

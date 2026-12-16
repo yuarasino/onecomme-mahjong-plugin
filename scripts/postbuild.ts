@@ -1,18 +1,16 @@
-import * as consts from "@mahjongpretty/core/src/consts"
-import fs from "fs-extra"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import Mustache from "mustache"
+import * as meta from "../src/meta.ts"
 
-function renderSync(src: string, dst: string) {
-  let text = fs.readFileSync(src, { encoding: "utf-8" })
-  text = Mustache.render(text, consts)
-  fs.writeFileSync(dst, text, { encoding: "utf-8" })
-}
+const templateUrl = new URL("./README.temp", import.meta.url)
+const distUrl = new URL("../dist/", import.meta.url)
+const readmeUrl = new URL("README.txt", distUrl)
 
 function postbuild() {
-  fs.removeSync("dist")
-  fs.mkdirSync("dist")
-  fs.copySync("packages/plugin/dist", "dist")
-  renderSync("scripts/README.temp", "dist/README.txt")
+  const template = readFileSync(templateUrl, "utf8")
+  const readme = Mustache.render(template, meta)
+  mkdirSync(distUrl, { recursive: true })
+  writeFileSync(readmeUrl, readme, "utf8")
 }
 
 postbuild()
