@@ -35,3 +35,7 @@ jobs:
       run: pnpm run lint
     - name: exec test
       run: pnpm run test
+    - name: exec typecheck
+      run: pnpm run typecheck
+    - name: exec build
+      run: pnpm run build

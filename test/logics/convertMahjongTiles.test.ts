@@ -1,14 +1,13 @@
-import * as consts from "@mahjongpretty/core/src/consts"
-import { deepCopy } from "@mahjongpretty/core/src/utils"
 import { describe, expect, test } from "vitest"
-import applyMahjongPretty, {
+import convertMahjongTiles, {
   addImageMargin,
   createImg,
-  replaceMpszSuitedPattern,
-  replaceMpszHonorPattern,
-  replaceHanSuitedPattern,
   replaceHanHonorPattern,
-} from "../../src/logics/applyMahjongPretty"
+  replaceHanSuitedPattern,
+  replaceMpszHonorPattern,
+  replaceMpszSuitedPattern,
+} from "../../src/logics/convertMahjongTiles"
+import * as consts from "../../src/meta"
 import { createSpan } from "../../src/utils/dom"
 
 function createSpanWithMargin(content: string) {
@@ -20,7 +19,7 @@ function createImgWithMargin(tile: string) {
   return `<img src="${src}" alt="${tile}" class="pai margin">`
 }
 
-describe("applyMahjongPretty/applyMahjongPretty", () => {
+describe("convertMahjongTiles/convertMahjongTiles", () => {
   test.each([
     [
       "テスト1m2zテスト",
@@ -35,7 +34,7 @@ describe("applyMahjongPretty/applyMahjongPretty", () => {
       `${createSpanWithMargin("テスト")}${createImg("m1")}${createImgWithMargin("z2")}${createSpan("テスト")}`,
     ],
   ])("麻雀牌が画像に変換されること", (text, expected) => {
-    const actual = applyMahjongPretty(text)
+    const actual = convertMahjongTiles(text)
 
     expect(actual).toBe(expected)
   })
@@ -43,7 +42,7 @@ describe("applyMahjongPretty/applyMahjongPretty", () => {
   test("URLが変換されないこと", () => {
     const text = "テストhttps://example.com/12mテスト"
 
-    const actual = applyMahjongPretty(text)
+    const actual = convertMahjongTiles(text)
     const expected = `${createSpan("テスト")}${createSpan("https://example.com/12m")}${createSpan("テスト")}`
 
     expect(actual).toBe(expected)
@@ -52,7 +51,7 @@ describe("applyMahjongPretty/applyMahjongPretty", () => {
   test("imgタグの中が変換されないこと", () => {
     const text = 'テスト<img src="https://example.com/12m">テスト'
 
-    const actual = applyMahjongPretty(text)
+    const actual = convertMahjongTiles(text)
     const expected = `${createSpan("テスト")}<img src="https://example.com/12m">${createSpan("テスト")}`
 
     expect(actual).toBe(expected)
@@ -68,13 +67,13 @@ describe("applyMahjongPretty/applyMahjongPretty", () => {
       `${createSpan("テスト")}<span>&lt;style&gt;* { color: red; }&lt;/style&gt;</span>${createSpan("テスト")}`,
     ],
   ])("サニタイズされたタグが復元されないこと", (text, expected) => {
-    const actual = applyMahjongPretty(text)
+    const actual = convertMahjongTiles(text)
 
     expect(actual).toBe(expected)
   })
 })
 
-describe("applyMahjongPretty/addImageMargin", () => {
+describe("convertMahjongTiles/addImageMargin", () => {
   test("麻雀牌が隣り合わないときにマージンが入ること", () => {
     const text = `${createSpan("テスト")}${createImg("m1")}${createImg("m2")}${createSpan("テスト")}`
 
@@ -85,7 +84,7 @@ describe("applyMahjongPretty/addImageMargin", () => {
   })
 })
 
-describe("applyMahjongPretty/replaceMpszSuitedPattern", () => {
+describe("convertMahjongTiles/replaceMpszSuitedPattern", () => {
   test.each([
     ["テスト12mテスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
     ["テスト1２mテスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
@@ -113,7 +112,7 @@ describe("applyMahjongPretty/replaceMpszSuitedPattern", () => {
   })
 })
 
-describe("applyMahjongPretty/replaceMpszHonorPattern", () => {
+describe("convertMahjongTiles/replaceMpszHonorPattern", () => {
   test.each([
     ["テスト12zテスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
     ["テスト1２zテスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
@@ -147,7 +146,7 @@ describe("applyMahjongPretty/replaceMpszHonorPattern", () => {
   })
 })
 
-describe("applyMahjongPretty/replaceHanSuitedPattern", () => {
+describe("convertMahjongTiles/replaceHanSuitedPattern", () => {
   test.each([
     ["テスト12萬テスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
     ["テスト1２萬テスト", `テスト${createImg("m1")}${createImg("m2")}テスト`],
@@ -169,7 +168,7 @@ describe("applyMahjongPretty/replaceHanSuitedPattern", () => {
   })
 })
 
-describe("applyMahjongPretty/replaceHanHonorPattern", () => {
+describe("convertMahjongTiles/replaceHanHonorPattern", () => {
   test.each([
     ["テスト東南テスト", `テスト${createImg("z1")}${createImg("z2")}テスト`],
     ["テスト東ー南テスト", `テスト${createImg("z1")}-${createImg("z2")}テスト`],

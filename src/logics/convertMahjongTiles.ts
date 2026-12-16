@@ -1,6 +1,6 @@
-import * as consts from "@mahjongpretty/core/src/consts"
 import { render } from "dom-serializer"
 import { DomUtils } from "htmlparser2"
+import * as consts from "../meta"
 import {
   execFuncOnElementNode,
   execFuncOnTextNode,
@@ -27,7 +27,7 @@ const SYMBOL_BAR_PATTERN = /(?:-|－|ー|‐|－|―)/g
  * @param text 対象テキスト
  * @returns 処理済みテキスト
  */
-export default function applyMahjongPretty(text: string): string {
+export default function convertMahjongTiles(text: string): string {
   text = wrapUrlPattern(text)
   text = replaceMpszSuitedPattern(text)
   text = replaceMpszHonorPattern(text)

@@ -1,6 +1,6 @@
-# mahjongpretty
+# onecomme-mahjong-plugin
 
-![mahjongpretty](./docs/mahjongpretty.png)
+![onecomme-mahjong-plugin](./docs/onecomme-mahjong-plugin.png)
 
 
 ## Description
