@@ -12,7 +12,7 @@
 
 | Application | Version                               |
 | ----------- | ------------------------------------- |
-| Node.js     | v24.24.0 (mise.toml)                  |
+| Node.js     | v26.15.1 (mise.toml)                  |
 | pnpm        | v12.29.0 (mise.toml / packageManager) |
 | わんコメ    | v5.2+ (v6.0+で動作確認)               |
 
