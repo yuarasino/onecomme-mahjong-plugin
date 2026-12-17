@@ -1,5 +1,6 @@
 // dist/plugin.js に package.json 全体を埋め込まないため、プラグインのメタデータはここに直書きする。
-// name / version / author / homepage / repository.url は npm 用の package.json と重複する。
+// package.json の name と version はリリースの zip 名とタグ用。
+// PLUGIN_NAME と PLUGIN_VERSION はそれらと重複する。
 
 export const PLUGIN_NAME = "onecomme-mahjong-plugin"
 export const PLUGIN_NAME_JA = "わんコメ麻雀プラグイン"
