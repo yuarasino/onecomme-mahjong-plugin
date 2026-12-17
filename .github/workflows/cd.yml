@@ -6,21 +6,55 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  cd:
+  gate:
     runs-on: ubuntu-latest
     steps:
       - name: checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           # mise.toml および package.json の packageManager と揃える
           version: 12.29.0
       - name: setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # mise.toml の Node.js 24.24.0 と揃える
+          node-version: 24.24.0
+          cache: pnpm
+      - name: exec install
+        run: pnpm install --frozen-lockfile
+      - name: exec lint
+        run: pnpm run lint
+      - name: exec typecheck
+        run: pnpm run typecheck
+      - name: exec test
+        run: pnpm run test
+      - name: exec audit
+        run: pnpm run audit
+
+  release:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # mise.toml および package.json の packageManager と揃える
+          version: 12.29.0
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # mise.toml の Node.js 24.24.0 と揃える
           node-version: 24.24.0
@@ -46,11 +80,11 @@ jobs:
           )
           EOF
       - name: rename dist
-        run: mv dist ${{ steps.info.outputs.name }}
+        run: mv dist "${{ steps.info.outputs.name }}"
       - name: zip dist
-        run: zip -r ${{ steps.info.outputs.file }} ${{ steps.info.outputs.name }}
+        run: zip -r "${{ steps.info.outputs.file }}" "${{ steps.info.outputs.name }}"
       - name: create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           draft: true
           name: ${{ steps.info.outputs.version }}

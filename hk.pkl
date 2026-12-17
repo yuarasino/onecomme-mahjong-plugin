@@ -1,0 +1,26 @@
+// スキーマは mise.toml の hk と同じ v2.17.0 に固定する。plain `pkl eval` で読める。
+amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
+
+import "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Builtins.pkl"
+
+// pre-commit は Biome と actionlint だけを実行する。
+// Biome は pnpm の devDependency なので、mise の biome は使わない。
+exclude = List("node_modules", "dist")
+
+steps {
+  ["biome"] = (Builtins.biome) {
+    prefix = List("pnpm", "exec")
+    glob = List(
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.json",
+      "**/*.jsonc",
+      "**/*.css",
+      "**/*.yml",
+      "**/*.yaml",
+    )
+  }
+  ["actionlint"] = Builtins.actionlint
+}

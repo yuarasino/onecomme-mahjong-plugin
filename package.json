@@ -19,7 +19,8 @@
     "test": "vitest run",
     "lint": "biome ci",
     "fmt": "biome check --fix --unsafe",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audit": "pnpm audit --audit-level=moderate"
   },
   "packageManager": "pnpm@12.29.0",
   "dependencies": {
