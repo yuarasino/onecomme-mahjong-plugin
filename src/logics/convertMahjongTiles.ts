@@ -104,7 +104,8 @@ const URL_PATTERN = /^https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/
 
 /**
  * テキストを牌・区切り・それ以外に分ける。HTML は解釈しない。
- * URL はテキストのまま保護する。牌ブロックの直前直後が ASCII 英字なら変換しない。
+ * URL はテキストのまま保護する。
+ * 牌ブロックの直前または直後が空白以外の ASCII（U+0021–U+007E）なら、そのブロックは変換しない。
  */
 export function tokenize(input: string): Token[] {
   const tokens: Token[] = []
@@ -121,7 +122,9 @@ export function tokenize(input: string): Token[] {
       const before = index > 0 ? input[index - 1] : ""
       const after = block.end < input.length ? input[block.end] : ""
       const blocked =
-        block.invalid || isAsciiLetter(before) || isAsciiLetter(after)
+        block.invalid ||
+        isNonWhitespaceAscii(before) ||
+        isNonWhitespaceAscii(after)
       if (blocked) pushText(tokens, input.slice(index, block.end))
       else appendParts(tokens, block.parts)
       index = block.end
@@ -180,10 +183,11 @@ function isCandidate(source: string, index: number): boolean {
   return char in DIGIT_RANK || char in KANJI_RANK || char in HONOR_RANK
 }
 
-function isAsciiLetter(char: string | undefined): boolean {
+/** 空白以外の ASCII（U+0021–U+007E）。空白 U+0020 は含まない。 */
+function isNonWhitespaceAscii(char: string | undefined): boolean {
   if (!char) return false
   const code = char.charCodeAt(0)
-  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+  return code >= 0x21 && code <= 0x7e
 }
 
 function scanTileBlock(source: string, index: number): Group | null {
