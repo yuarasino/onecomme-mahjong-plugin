@@ -377,9 +377,9 @@ function tileExtras(tokens: Token[]): string[] {
     }
     let last = end - 1
     while (last > start && tokens[last]?.type !== "tile") last--
-    if (triggersMargin(tokens[start - 1])) extras[start] = "mjp-start"
+    if (triggersMargin(tokens[start - 1])) extras[start] = "pai-start"
     if (triggersMargin(tokens[end])) {
-      extras[last] = extras[last] ? `${extras[last]} mjp-end` : "mjp-end"
+      extras[last] = extras[last] ? `${extras[last]} pai-end` : "pai-end"
     }
     index = end
   }

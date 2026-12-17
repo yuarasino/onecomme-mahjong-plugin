@@ -8,6 +8,8 @@
 
 兼、わんコメプラグインのプロジェクトサンプル
 
+変換ルールは [docs/convert-rule.md](./docs/convert-rule.md) にまとめています。
+
 ## Requirement
 
 | Application | Version                               |
