@@ -2,10 +2,10 @@ import type { Comment } from "@onecomme.com/onesdk/types/Comment"
 import type { PluginAPI } from "@onecomme.com/onesdk/types/Plugin"
 import { afterEach, describe, expect, test } from "vitest"
 import plugin from "../src/plugin.ts"
-import { clearTileStyleSource, TILE_STYLE_DEFAULTS } from "../src/tileStyle.ts"
+import { clearTileStyleStore, TILE_STYLE_DEFAULTS } from "../src/tileStyle.ts"
 
 afterEach(() => {
-  clearTileStyleSource()
+  clearTileStyleStore()
 })
 
 function apiWith(data: object): PluginAPI {
@@ -16,7 +16,6 @@ function apiWith(data: object): PluginAPI {
     log: {} as PluginAPI["log"],
     store: {
       get: (key: string) => record[key],
-      path: "",
     },
   } as PluginAPI
 }
@@ -80,15 +79,6 @@ describe("plugin", () => {
 
     data.paiHeight = "60px"
     expect(await render("1m")).toContain("height: 60px !important")
-  })
-
-  test("store の危険な値では style 属性を壊さない", async () => {
-    plugin.init?.(apiWith({ paiHeight: '36px"><script>alert(1)</script>' }), {})
-    const html = await render("1m")
-    expect(html.match(/<img\b/gu)).toHaveLength(1)
-    expect(html).toContain("height: 36px !important")
-    expect(html).not.toContain("script")
-    expect(html).not.toContain("alert")
   })
 
   test("destroy 後は初期 style に戻る", async () => {

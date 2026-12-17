@@ -1,9 +1,5 @@
 import { PLUGIN_WEB_EP } from "../meta.ts"
-import {
-  TILE_STYLE_DEFAULTS,
-  type TileStyle,
-  tileStyleFromRecord,
-} from "../tileStyle.ts"
+import { TILE_STYLE_DEFAULTS, type TileStyle } from "../tileStyle.ts"
 import { splitHtml } from "../utils/splitHtml.ts"
 
 export type Token =
@@ -149,12 +145,11 @@ export function renderTokens(
   tokens: Token[],
   style: TileStyle = TILE_STYLE_DEFAULTS,
 ): string {
-  const safe = tileStyleFromRecord(style)
   const extras = tileExtras(tokens)
   return tokens
     .map((token, index) => {
       if (token.type === "tile") {
-        return renderTile(token.tile, extras[index] ?? "", safe)
+        return renderTile(token.tile, extras[index] ?? "", style)
       }
       return token.value
     })
@@ -416,28 +411,20 @@ function renderTile(tile: string, extra: string, style: TileStyle): string {
 
 function inlineStyle(style: TileStyle, extra: string): string {
   const declarations = [
-    `width: ${escapeAttr(style.paiWidth)} !important`,
-    `height: ${escapeAttr(style.paiHeight)} !important`,
-    `margin-top: ${escapeAttr(style.paiMarginTop)}`,
-    `margin-bottom: ${escapeAttr(style.paiMarginBottom)}`,
+    `width: ${style.paiWidth} !important`,
+    `height: ${style.paiHeight} !important`,
+    `margin-top: ${style.paiMarginTop}`,
+    `margin-bottom: ${style.paiMarginBottom}`,
   ]
   if (hasClass(extra, "mjp-start")) {
-    declarations.push(`margin-left: ${escapeAttr(style.paiStartMarginLeft)}`)
+    declarations.push(`margin-left: ${style.paiStartMarginLeft}`)
   }
   if (hasClass(extra, "mjp-end")) {
-    declarations.push(`margin-right: ${escapeAttr(style.paiEndMarginRight)}`)
+    declarations.push(`margin-right: ${style.paiEndMarginRight}`)
   }
   return declarations.join("; ")
 }
 
 function hasClass(extra: string, className: string): boolean {
   return extra.split(" ").includes(className)
-}
-
-function escapeAttr(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
 }

@@ -2,8 +2,8 @@ import type { OnePlugin } from "@onecomme.com/onesdk/types/Plugin"
 import filter from "./filter.ts"
 import * as consts from "./meta.ts"
 import {
-  bindTileStyleSource,
-  clearTileStyleSource,
+  bindTileStyleStore,
+  clearTileStyleStore,
   TILE_STYLE_DEFAULTS,
 } from "./tileStyle.ts"
 
@@ -16,17 +16,12 @@ const plugin: OnePlugin = {
   permissions: ["filter.comment"],
   defaultState: { ...TILE_STYLE_DEFAULTS },
 
-  init(api) {
-    const store = api.store
-    bindTileStyleSource({
-      read: (key) => store.get(key),
-      path: store.path,
-      dir: api.dir,
-    })
+  init({ store }) {
+    bindTileStyleStore(store)
   },
 
   destroy() {
-    clearTileStyleSource()
+    clearTileStyleStore()
   },
 
   async filterComment(comment) {

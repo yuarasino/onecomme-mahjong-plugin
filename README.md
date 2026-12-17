@@ -38,7 +38,7 @@
 | `paiStartMarginLeft` | `4px`  | 文字などに接する先頭牌（`mjp-start`）の左余白 |
 | `paiEndMarginRight`  | `4px`  | 文字などに接する末尾牌（`mjp-end`）の右余白   |
 
-`public/onecomme-mahjong-plugin.css` は OBS の `@import` 用に残しています。幅と高さはテンプレートより優先されるよう inline style に書きます。
+`public/onecomme-mahjong-plugin.css` は OBS の `@import` 用に残しています。`init` の store をコメントごとに `get` し、値はそのまま inline style に書きます。書いていないキーは初期値です。幅と高さはテンプレートより優先されるよう書きます。
 
 ## License
 
