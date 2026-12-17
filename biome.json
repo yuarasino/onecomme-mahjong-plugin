@@ -26,17 +26,5 @@
       "semicolons": "asNeeded",
       "arrowParentheses": "always"
     }
-  },
-  "overrides": [
-    {
-      "includes": ["public/**/*.css"],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noImportantStyles": "off"
-          }
-        }
-      }
-    }
-  ]
+  }
 }

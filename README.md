@@ -25,6 +25,21 @@
 | vitest     | test      |
 | gh-actions | ci, cd    |
 
+## 牌のサイズと余白
+
+わんコメがプラグインフォルダへ保存する `state.json` を、生成する牌画像の inline style に使います。初期値はこれまでの CSS と同じです。
+
+| key                  | 初期値 | 役割                                          |
+| -------------------- | ------ | --------------------------------------------- |
+| `paiWidth`           | `auto` | すべての牌の幅                                |
+| `paiHeight`          | `36px` | すべての牌の高さ                              |
+| `paiMarginTop`       | `2px`  | すべての牌の上余白                            |
+| `paiMarginBottom`    | `2px`  | すべての牌の下余白                            |
+| `paiStartMarginLeft` | `4px`  | 文字などに接する先頭牌（`mjp-start`）の左余白 |
+| `paiEndMarginRight`  | `4px`  | 文字などに接する末尾牌（`mjp-end`）の右余白   |
+
+`public/onecomme-mahjong-plugin.css` は OBS の `@import` 用に残しています。幅と高さはテンプレートより優先されるよう inline style に書きます。
+
 ## License
 
 [MIT](./LICENSE.md)

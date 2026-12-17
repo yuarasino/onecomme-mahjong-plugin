@@ -20,12 +20,25 @@ function sep(value = "-"): Token {
   return { type: "sep", value }
 }
 
+function styleFor(edge: Edge): string {
+  const decls = [
+    "width: auto !important",
+    "height: 36px !important",
+    "margin-top: 2px",
+    "margin-bottom: 2px",
+  ]
+  if (edge === "start" || edge === "both") decls.push("margin-left: 4px")
+  if (edge === "end" || edge === "both") decls.push("margin-right: 4px")
+  return decls.join("; ")
+}
+
 function img(id: string, edge: Edge = "none"): string {
   const classes = ["pai"]
   if (edge === "start" || edge === "both") classes.push("mjp-start")
   if (edge === "end" || edge === "both") classes.push("mjp-end")
   const src = `${consts.PLUGIN_WEB_EP}/images/${id}.png`
-  return `<img src="${src}" alt="${id}" class="${classes.join(" ")}">`
+  const className = classes.join(" ")
+  return `<img src="${src}" alt="${id}" class="${className}" style="${styleFor(edge)}">`
 }
 
 function run(ids: string[], edge: Edge = "none"): string {
@@ -261,7 +274,7 @@ describe("convertMahjongTiles", () => {
   test("牌を変換してもテキストを span で包まない", () => {
     const actual = convertMahjongTiles("テスト123p45mテスト")
     expect(actual).not.toContain("<span")
-    expect(actual).not.toContain("margin")
+    expect(actual).toContain('style="width: auto !important; height: 36px')
     expect(actual).toContain("mjp-start")
     expect(actual).toContain("mjp-end")
   })

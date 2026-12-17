@@ -1,4 +1,9 @@
 import { PLUGIN_WEB_EP } from "../meta.ts"
+import {
+  TILE_STYLE_DEFAULTS,
+  type TileStyle,
+  tileStyleFromRecord,
+} from "../tileStyle.ts"
 import { splitHtml } from "../utils/splitHtml.ts"
 
 export type Token =
@@ -138,13 +143,19 @@ export function tokenize(input: string): Token[] {
 /**
  * トークンを HTML にする。連続する牌の塊だけに余白クラスを付ける。
  * 空白だけのテキストは前後の余白対象にしない。
+ * サイズと余白は style を img の style 属性へ書く。
  */
-export function renderTokens(tokens: Token[]): string {
+export function renderTokens(
+  tokens: Token[],
+  style: TileStyle = TILE_STYLE_DEFAULTS,
+): string {
+  const safe = tileStyleFromRecord(style)
   const extras = tileExtras(tokens)
   return tokens
     .map((token, index) => {
-      if (token.type === "tile")
-        return renderTile(token.tile, extras[index] ?? "")
+      if (token.type === "tile") {
+        return renderTile(token.tile, extras[index] ?? "", safe)
+      }
       return token.value
     })
     .join("")
@@ -154,7 +165,10 @@ export function renderTokens(tokens: Token[]): string {
  * コメント中の麻雀牌を画像に置き換える。
  * 牌が1つもなければ、入力をそのまま返す。
  */
-export default function convertMahjongTiles(input: string): string {
+export default function convertMahjongTiles(
+  input: string,
+  style: TileStyle = TILE_STYLE_DEFAULTS,
+): string {
   const tokens: Token[] = []
   for (const part of splitHtml(input)) {
     if (part.type === "tag") {
@@ -164,7 +178,7 @@ export default function convertMahjongTiles(input: string): string {
     tokens.push(...tokenize(part.value))
   }
   if (!tokens.some((token) => token.type === "tile")) return input
-  return renderTokens(tokens)
+  return renderTokens(tokens, style)
 }
 
 function matchUrl(source: string, index: number): string | null {
@@ -393,8 +407,37 @@ function triggersMargin(token: Token | undefined): boolean {
   return false
 }
 
-function renderTile(tile: string, extra: string): string {
+function renderTile(tile: string, extra: string, style: TileStyle): string {
   const className = extra ? `pai ${extra}` : "pai"
   const src = `${PLUGIN_WEB_EP}/images/${tile}.png`
-  return `<img src="${src}" alt="${tile}" class="${className}">`
+  const styleAttr = inlineStyle(style, extra)
+  return `<img src="${src}" alt="${tile}" class="${className}" style="${styleAttr}">`
+}
+
+function inlineStyle(style: TileStyle, extra: string): string {
+  const declarations = [
+    `width: ${escapeAttr(style.paiWidth)} !important`,
+    `height: ${escapeAttr(style.paiHeight)} !important`,
+    `margin-top: ${escapeAttr(style.paiMarginTop)}`,
+    `margin-bottom: ${escapeAttr(style.paiMarginBottom)}`,
+  ]
+  if (hasClass(extra, "mjp-start")) {
+    declarations.push(`margin-left: ${escapeAttr(style.paiStartMarginLeft)}`)
+  }
+  if (hasClass(extra, "mjp-end")) {
+    declarations.push(`margin-right: ${escapeAttr(style.paiEndMarginRight)}`)
+  }
+  return declarations.join("; ")
+}
+
+function hasClass(extra: string, className: string): boolean {
+  return extra.split(" ").includes(className)
+}
+
+function escapeAttr(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
 }
