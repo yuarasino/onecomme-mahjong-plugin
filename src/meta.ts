@@ -6,7 +6,6 @@ export const PLUGIN_UID = `net.yuarasino.${PLUGIN_NAME}`
 export const PLUGIN_VERSION = pkg.version
 export const PLUGIN_AUTHOR_JA = pkg.author
 export const PLUGIN_WEB_EP = `http://localhost:11180/plugins/${PLUGIN_UID}`
-export const PLUGIN_CSS_URL = `${PLUGIN_WEB_EP}/${PLUGIN_NAME}.css`
 
 export const BOOTH_URL = pkg.homepage
 export const GITHUB_URL = pkg.repository.url

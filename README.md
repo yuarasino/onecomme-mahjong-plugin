@@ -29,16 +29,16 @@
 
 わんコメがプラグインフォルダへ保存する `state.json` を、生成する牌画像の inline style に使います。初期値はこれまでの CSS と同じです。
 
-| key                  | 初期値 | 役割                                          |
-| -------------------- | ------ | --------------------------------------------- |
-| `paiWidth`           | `auto` | すべての牌の幅                                |
-| `paiHeight`          | `36px` | すべての牌の高さ                              |
-| `paiMarginTop`       | `2px`  | すべての牌の上余白                            |
-| `paiMarginBottom`    | `2px`  | すべての牌の下余白                            |
-| `paiStartMarginLeft` | `4px`  | 文字などに接する先頭牌（`mjp-start`）の左余白 |
-| `paiEndMarginRight`  | `4px`  | 文字などに接する末尾牌（`mjp-end`）の右余白   |
+| key               | 初期値 | 役割                                          |
+| ----------------- | ------ | --------------------------------------------- |
+| `paiWidth`        | `auto` | すべての牌の幅                                |
+| `paiHeight`       | `36px` | すべての牌の高さ                              |
+| `paiMarginTop`    | `2px`  | すべての牌の上余白                            |
+| `paiMarginBottom` | `2px`  | すべての牌の下余白                            |
+| `paiMarginStart`  | `4px`  | 文字などに接する先頭牌（`pai-start`）の左余白 |
+| `paiMarginEnd`    | `4px`  | 文字などに接する末尾牌（`pai-end`）の右余白   |
 
-`public/onecomme-mahjong-plugin.css` は OBS の `@import` 用に残しています。`init` の store をコメントごとに `get` し、値はそのまま inline style に書きます。書いていないキーは初期値です。幅と高さはテンプレートより優先されるよう書きます。
+`init` の store をコメントごとに `get` し、値はそのまま inline style に書きます。書いていないキーは初期値です。
 
 ## License
 

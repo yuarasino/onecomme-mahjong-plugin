@@ -13,8 +13,8 @@ export const TILE_STYLE_DEFAULTS = {
   paiHeight: "36px",
   paiMarginTop: "2px",
   paiMarginBottom: "2px",
-  paiStartMarginLeft: "4px",
-  paiEndMarginRight: "4px",
+  paiMarginStart: "4px",
+  paiMarginEnd: "4px",
 } as const
 
 export type TileStyleKey = keyof typeof TILE_STYLE_DEFAULTS
@@ -59,13 +59,13 @@ export function tileStyleFromRecord(record: unknown): TileStyle {
       valueAt(source, "paiMarginBottom"),
       TILE_STYLE_DEFAULTS.paiMarginBottom,
     ),
-    paiStartMarginLeft: styleText(
-      valueAt(source, "paiStartMarginLeft"),
-      TILE_STYLE_DEFAULTS.paiStartMarginLeft,
+    paiMarginStart: styleText(
+      valueAt(source, "paiMarginStart"),
+      TILE_STYLE_DEFAULTS.paiMarginStart,
     ),
-    paiEndMarginRight: styleText(
-      valueAt(source, "paiEndMarginRight"),
-      TILE_STYLE_DEFAULTS.paiEndMarginRight,
+    paiMarginEnd: styleText(
+      valueAt(source, "paiMarginEnd"),
+      TILE_STYLE_DEFAULTS.paiMarginEnd,
     ),
   }
 }

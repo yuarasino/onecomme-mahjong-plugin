@@ -17,13 +17,8 @@
 ・わんコメ公式の手順に従ってプラグインを有効化する。
   https://onecomme.com/docs/feature/plugins
 
-・(重要)わんコメv7.0から、プラグインだけではスタイルを変更することができなくなりました。
-　その対応として、OBSのコメント欄のカスタムCSSの先頭に、以下の1行を追加してください。
-
-  @import url('{{{ PLUGIN_CSS_URL }}}');
-
-　この CSS ファイルは @import の読み込み先として残しています。
-　牌のサイズと余白は、プラグインフォルダの state.json で指定します。
+・牌のサイズと余白は、プラグインフォルダの state.json で指定します。
+　以前 OBS のカスタムCSSへ追加していた @import は不要です。
 
 
 
@@ -38,19 +33,18 @@
     "paiHeight": "36px"
     "paiMarginTop": "2px"
     "paiMarginBottom": "2px"
-    "paiStartMarginLeft": "4px"
-    "paiEndMarginRight": "4px"
+    "paiMarginStart": "4px"
+    "paiMarginEnd": "4px"
 
-  paiWidth             すべての牌の幅
-  paiHeight            すべての牌の高さ
-  paiMarginTop         すべての牌の上の余白
-  paiMarginBottom      すべての牌の下の余白
-  paiStartMarginLeft   文字や他の要素に接する先頭の牌の左余白
-  paiEndMarginRight    文字や他の要素に接する末尾の牌の右余白
+  paiWidth         すべての牌の幅
+  paiHeight        すべての牌の高さ
+  paiMarginTop     すべての牌の上の余白
+  paiMarginBottom  すべての牌の下の余白
+  paiMarginStart   文字や他の要素に接する先頭の牌の左余白
+  paiMarginEnd     文字や他の要素に接する末尾の牌の右余白
 
 ・保存すると、次のコメントから反映されます。
   書いた値はそのまま使われます。書いていないキーは初期値のままです。
-  幅と高さは、コメントテンプレートの指定より優先されます。
 
 ・これまで CSS の height や余白を書き換えていた場合は、同じ値を state.json の対応するキーに写してください。
 

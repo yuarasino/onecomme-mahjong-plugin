@@ -44,8 +44,8 @@ describe("plugin", () => {
       paiHeight: "36px",
       paiMarginTop: "2px",
       paiMarginBottom: "2px",
-      paiStartMarginLeft: "4px",
-      paiEndMarginRight: "4px",
+      paiMarginStart: "4px",
+      paiMarginEnd: "4px",
     })
   })
 
@@ -53,20 +53,20 @@ describe("plugin", () => {
     const html = await render("1m")
     expect(html).toContain('class="pai"')
     expect(html).toContain(
-      "width: auto !important; height: 36px !important; margin-top: 2px; margin-bottom: 2px",
+      "width: auto; height: 36px; margin-top: 2px; margin-bottom: 2px",
     )
   })
 
   test("store の変更が次のコメントの style に反映される", async () => {
     const data = {
       paiHeight: "48px",
-      paiStartMarginLeft: "9px",
-      paiEndMarginRight: "7px",
+      paiMarginStart: "9px",
+      paiMarginEnd: "7px",
     }
     plugin.init?.(apiWith(data), {})
 
     const plain = await render("1m")
-    expect(plain).toContain("height: 48px !important")
+    expect(plain).toContain("height: 48px")
     expect(plain).toContain("margin-top: 2px")
     expect(plain).not.toContain("margin-left")
     expect(plain).not.toContain("margin-right")
@@ -74,19 +74,19 @@ describe("plugin", () => {
     const edged = await render("あ1mい")
     expect(edged).toContain("margin-left: 9px")
     expect(edged).toContain("margin-right: 7px")
-    expect(edged).toContain("mjp-start")
-    expect(edged).toContain("mjp-end")
+    expect(edged).toContain("pai-start")
+    expect(edged).toContain("pai-end")
 
     data.paiHeight = "60px"
-    expect(await render("1m")).toContain("height: 60px !important")
+    expect(await render("1m")).toContain("height: 60px")
   })
 
   test("destroy 後は初期 style に戻る", async () => {
     plugin.init?.(apiWith({ paiHeight: "51px" }), {})
-    expect(await render("1m")).toContain("height: 51px !important")
+    expect(await render("1m")).toContain("height: 51px")
     plugin.destroy?.()
     const html = await render("1m")
-    expect(html).toContain("height: 36px !important")
+    expect(html).toContain("height: 36px")
     expect(html).not.toContain("51px")
   })
 })

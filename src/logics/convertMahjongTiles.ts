@@ -386,9 +386,9 @@ function tileExtras(tokens: Token[]): string[] {
     }
     let last = end - 1
     while (last > start && tokens[last]?.type !== "tile") last--
-    if (triggersMargin(tokens[start - 1])) extras[start] = "mjp-start"
+    if (triggersMargin(tokens[start - 1])) extras[start] = "pai-start"
     if (triggersMargin(tokens[end])) {
-      extras[last] = extras[last] ? `${extras[last]} mjp-end` : "mjp-end"
+      extras[last] = extras[last] ? `${extras[last]} pai-end` : "pai-end"
     }
     index = end
   }
@@ -411,16 +411,16 @@ function renderTile(tile: string, extra: string, style: TileStyle): string {
 
 function inlineStyle(style: TileStyle, extra: string): string {
   const declarations = [
-    `width: ${style.paiWidth} !important`,
-    `height: ${style.paiHeight} !important`,
+    `width: ${style.paiWidth}`,
+    `height: ${style.paiHeight}`,
     `margin-top: ${style.paiMarginTop}`,
     `margin-bottom: ${style.paiMarginBottom}`,
   ]
-  if (hasClass(extra, "mjp-start")) {
-    declarations.push(`margin-left: ${style.paiStartMarginLeft}`)
+  if (hasClass(extra, "pai-start")) {
+    declarations.push(`margin-left: ${style.paiMarginStart}`)
   }
-  if (hasClass(extra, "mjp-end")) {
-    declarations.push(`margin-right: ${style.paiEndMarginRight}`)
+  if (hasClass(extra, "pai-end")) {
+    declarations.push(`margin-right: ${style.paiMarginEnd}`)
   }
   return declarations.join("; ")
 }

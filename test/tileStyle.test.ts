@@ -20,8 +20,8 @@ describe("tileStyle", () => {
       paiHeight: "36px",
       paiMarginTop: "2px",
       paiMarginBottom: "2px",
-      paiStartMarginLeft: "4px",
-      paiEndMarginRight: "4px",
+      paiMarginStart: "4px",
+      paiMarginEnd: "4px",
     })
     expect(currentTileStyle()).toEqual(TILE_STYLE_DEFAULTS)
   })
@@ -30,7 +30,7 @@ describe("tileStyle", () => {
     const html = convertMahjongTiles("1m")
     expect(html).toContain('class="pai"')
     expect(html).toContain(
-      'style="width: auto !important; height: 36px !important; margin-top: 2px; margin-bottom: 2px"',
+      'style="width: auto; height: 36px; margin-top: 2px; margin-bottom: 2px"',
     )
     expect(html).not.toContain("margin-left")
     expect(html).not.toContain("margin-right")
@@ -38,7 +38,7 @@ describe("tileStyle", () => {
 
   test("文字に接する牌だけ左右の余白が付く", () => {
     const html = convertMahjongTiles("あ1mい")
-    expect(html).toContain('class="pai mjp-start mjp-end"')
+    expect(html).toContain('class="pai pai-start pai-end"')
     expect(html).toContain("margin-left: 4px")
     expect(html).toContain("margin-right: 4px")
   })
@@ -56,14 +56,14 @@ describe("tileStyle", () => {
       paiHeight: "48PX",
       paiMarginTop: "1rem",
       paiMarginBottom: "3px",
-      paiStartMarginLeft: "8px",
-      paiEndMarginRight: "6px",
+      paiMarginStart: "8px",
+      paiMarginEnd: "6px",
     })
     const html = convertMahjongTiles("あ1mい", style)
     expect(html).toContain(
-      'style="width: 24px !important; height: 48PX !important; margin-top: 1rem; margin-bottom: 3px; margin-left: 8px; margin-right: 6px"',
+      'style="width: 24px; height: 48PX; margin-top: 1rem; margin-bottom: 3px; margin-left: 8px; margin-right: 6px"',
     )
-    expect(html).toContain('class="pai mjp-start mjp-end"')
+    expect(html).toContain('class="pai pai-start pai-end"')
     expect(convertMahjongTiles("1m", style)).not.toContain("margin-left")
   })
 
@@ -76,7 +76,7 @@ describe("tileStyle", () => {
     expect(currentTileStyle().paiHeight).toBe("41px")
     height = "42px"
     expect(convertMahjongTiles("1m", currentTileStyle())).toContain(
-      "height: 42px !important",
+      "height: 42px",
     )
   })
 })
