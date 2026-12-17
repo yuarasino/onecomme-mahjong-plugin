@@ -22,8 +22,8 @@ function sep(value = "-"): Token {
 
 function img(id: string, edge: Edge = "none"): string {
   const classes = ["pai"]
-  if (edge === "start" || edge === "both") classes.push("mjp-start")
-  if (edge === "end" || edge === "both") classes.push("mjp-end")
+  if (edge === "start" || edge === "both") classes.push("pai-start")
+  if (edge === "end" || edge === "both") classes.push("pai-end")
   const src = `${consts.PLUGIN_WEB_EP}/images/${id}.png`
   return `<img src="${src}" alt="${id}" class="${classes.join(" ")}">`
 }
@@ -254,7 +254,7 @@ describe("convertMahjongTiles", () => {
     ]
     for (const sample of samples) {
       expect(convertMahjongTiles(sample)).toBe(sample)
-      expect(convertMahjongTiles(sample)).not.toContain("mjp-")
+      expect(convertMahjongTiles(sample)).not.toContain("pai-")
     }
   })
 
@@ -262,8 +262,8 @@ describe("convertMahjongTiles", () => {
     const actual = convertMahjongTiles("テスト123p45mテスト")
     expect(actual).not.toContain("<span")
     expect(actual).not.toContain("margin")
-    expect(actual).toContain("mjp-start")
-    expect(actual).toContain("mjp-end")
+    expect(actual).toContain("pai-start")
+    expect(actual).toContain("pai-end")
   })
 
   test.each<[string, string]>([
