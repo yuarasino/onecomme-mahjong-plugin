@@ -62,7 +62,7 @@ const KANJI_RANK: Record<string, string> = {
   九: "9",
 }
 
-/** 發のみ。発（新字体）は一般語に多いので対象外。 */
+/** 發と発（新字体）は同じ z6。 */
 const HONOR_RANK: Record<string, string> = {
   東: "1",
   南: "2",
@@ -70,6 +70,7 @@ const HONOR_RANK: Record<string, string> = {
   北: "4",
   白: "5",
   發: "6",
+  発: "6",
   中: "7",
 }
 
@@ -83,11 +84,12 @@ const SUIT_TABLE: Record<string, SuitTok> = {
   ｓ: { suit: "s", han: false },
   ｚ: { suit: "z", han: false },
   萬: { suit: "m", han: true },
+  万: { suit: "m", han: true },
   筒: { suit: "p", han: true },
   索: { suit: "s", han: true },
 }
 
-/** 既存の赤5表記。五を含むものは漢字スート（萬筒索）のときだけ有効。 */
+/** 既存の赤5表記。五を含むものは漢字スート（萬万筒索）のときだけ有効。 */
 const RED_TOKENS: { raw: string; hanOnly: boolean }[] = [
   { raw: "赤五", hanOnly: true },
   { raw: "ｒ五", hanOnly: true },

@@ -66,8 +66,18 @@ describe("tokenize", () => {
       "東南西北白發中",
       ["z1", "z2", "z3", "z4", "z5", "z6", "z7"].map((id) => tile(id)),
     ],
-    ["発", [text("発")]],
-    ["発發発", [text("発"), tile("z6"), text("発")]],
+    ["発", [tile("z6")]],
+    ["發", [tile("z6")]],
+    ["発發発", ["z6", "z6", "z6"].map((id) => tile(id))],
+    [
+      "東南西北白発中",
+      ["z1", "z2", "z3", "z4", "z5", "z6", "z7"].map((id) => tile(id)),
+    ],
+    ["出発した", [text("出"), tile("z6"), text("した")]],
+    ["1発", [text("1発")]],
+    ["発1", [text("発1")]],
+    ["t発", [text("t発")]],
+    ["発t", [text("発t")]],
     ["コーヒー", [text("コーヒー")]],
     ["ラーメン", [text("ラーメン")]],
     ["東ー南", [tile("z1"), sep(), tile("z2")]],
@@ -86,6 +96,22 @@ describe("tokenize", () => {
     ["1-2m", [tile("m1"), sep(), tile("m2")]],
     ["1ー２ｍ", [tile("m1"), sep(), tile("m2")]],
     ["一二三萬", [tile("m1"), tile("m2"), tile("m3")]],
+    ["一二三万", [tile("m1"), tile("m2"), tile("m3")]],
+    ["1万", [tile("m1")]],
+    ["１万", [tile("m1")]],
+    ["一万", [tile("m1")]],
+    ["〇万", [tile("m0")]],
+    ["0万", [tile("m0")]],
+    ["赤5万", [tile("m0")]],
+    ["赤五万", [tile("m0")]],
+    ["ｒ五万", [tile("m0")]],
+    ["r5万", [tile("m0")]],
+    ["万", [text("万")]],
+    ["萬", [text("萬")]],
+    ["1万2", [text("1万2")]],
+    ["t1万", [text("t1万")]],
+    ["1万t", [text("1万t")]],
+    ["(1万)", [text("(1万)")]],
     ["ｒ五筒", [tile("p0")]],
     ["赤五索", [tile("s0")]],
     ["〇萬", [tile("m0")]],
@@ -202,8 +228,31 @@ describe("convertMahjongTiles", () => {
     ],
     ["東ー南", `${img("z1")}-${img("z2")}`],
     ["東南西北白發中", run(["z1", "z2", "z3", "z4", "z5", "z6", "z7"])],
-    ["発", "発"],
-    ["発發発", `発${img("z6", "both")}発`],
+    ["東南西北白発中", run(["z1", "z2", "z3", "z4", "z5", "z6", "z7"])],
+    ["発", img("z6")],
+    ["發", img("z6")],
+    ["発發発", run(["z6", "z6", "z6"])],
+    ["出発した", `出${img("z6", "both")}した`],
+    ["1万", img("m1")],
+    ["１万", img("m1")],
+    ["一万", img("m1")],
+    ["一二三万", run(["m1", "m2", "m3"])],
+    ["〇万", img("m0")],
+    ["0万", img("m0")],
+    ["赤5万", img("m0")],
+    ["赤五万", img("m0")],
+    ["ｒ五万", img("m0")],
+    ["r5万", img("m0")],
+    ["万", "万"],
+    ["萬", "萬"],
+    ["1万2", "1万2"],
+    ["t1万", "t1万"],
+    ["1万t", "1万t"],
+    ["(1万)", "(1万)"],
+    ["1発", "1発"],
+    ["発1", "発1"],
+    ["t発", "t発"],
+    ["発t", "発t"],
     ["コーヒー", "コーヒー"],
     ["ラーメン", "ラーメン"],
     ["東ーコーヒー", `${img("z1", "end")}ーコーヒー`],
@@ -232,13 +281,14 @@ describe("convertMahjongTiles", () => {
     expect(convertMahjongTiles(input)).not.toContain("undefined")
   })
 
-  test("漢数字の字牌は1文字でも変換し、発は変換しない", () => {
+  test("漢数字の字牌は1文字でも変換し、発も發と同じ z6 になる", () => {
     for (const [index, char] of honors.entries()) {
       expect(convertMahjongTiles(`前${char}後`)).toBe(
         `前${img(`z${index + 1}`, "both")}後`,
       )
     }
-    expect(convertMahjongTiles("出発した")).toBe("出発した")
+    expect(convertMahjongTiles("前発後")).toBe(`前${img("z6", "both")}後`)
+    expect(convertMahjongTiles("出発した")).toBe(`出${img("z6", "both")}した`)
   })
 
   test("牌が無ければ文字列を無加工で返す", () => {
@@ -250,7 +300,10 @@ describe("convertMahjongTiles", () => {
       "テスト<span>&lt;style&gt;* { color: red; }&lt;/style&gt;</span>テスト",
       "a&amp;b",
       `<span title="a>b">発</span>`,
-      "<!-- 東 -->発",
+      "<!-- 東 -->筒",
+      "<!-- 発 -->",
+      "<!-- 万 -->",
+      "ただの万コメント",
     ]
     for (const sample of samples) {
       expect(convertMahjongTiles(sample)).toBe(sample)
@@ -299,6 +352,10 @@ describe("convertMahjongTiles", () => {
       `<div><span>東</span>南</div>${img("z3", "start")}`,
     ],
     ["<!-- 東 -->南", `<!-- 東 -->${img("z2", "start")}`],
+    ["<!-- 東 -->発", `<!-- 東 -->${img("z6", "start")}`],
+    [`<span title="a>b">発</span>`, `<span title="a>b">発</span>`],
+    [`<span>1万</span>`, `<span>1万</span>`],
+    ["テスト1万テスト", `テスト${img("m1", "both")}テスト`],
     ["<span>1m", "<span>1m"],
     [
       `テスト<img src="https://example.com/12m">1mテスト`,
@@ -326,6 +383,10 @@ describe("空白以外の半角文字が隣接しているとき", () => {
     ["1m2p3", [text("1m2p3")]],
     ["1東", [text("1東")]],
     ["東1", [text("東1")]],
+    ["1発", [text("1発")]],
+    ["発1", [text("発1")]],
+    ["1万2", [text("1万2")]],
+    ["(1万)", [text("(1万)")]],
     ["(1m)", [text("(1m)")]],
     ["1m.", [text("1m.")]],
     ["1m!", [text("1m!")]],
@@ -378,6 +439,10 @@ describe("空白以外の半角文字が隣接しているとき", () => {
     ["1m2p3", "1m2p3"],
     ["1東", "1東"],
     ["東1", "東1"],
+    ["1発", "1発"],
+    ["発1", "発1"],
+    ["1万2", "1万2"],
+    ["(1万)", "(1万)"],
     ["(1m)", "(1m)"],
     ["1m.", "1m."],
     ["1m!", "1m!"],
