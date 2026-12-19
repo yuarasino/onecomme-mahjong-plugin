@@ -1,0 +1,17 @@
+/* 牌のサイズと上下の余白 */
+.pai {
+  width: auto !important;
+  height: 36px !important;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* 牌と文字が接する場合の左の余白 */
+.pai-start {
+  margin-left: 4px;
+}
+
+/* 牌と文字が接する場合の右の余白 */
+.pai-end {
+  margin-right: 4px;
+}

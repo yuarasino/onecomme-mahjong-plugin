@@ -1,3 +1,10 @@
 {
-  "extends": ["@mahjongpretty/core/tsconfig.json"]
+  "extends": [
+    "@tsconfig/strictest/tsconfig.json",
+    "@tsconfig/node26/tsconfig.json",
+    "@tsconfig/node-ts/tsconfig.json"
+  ],
+  "compilerOptions": {
+    "noEmit": true
+  }
 }

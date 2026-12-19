@@ -6,37 +6,88 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  cd:
+  gate:
     runs-on: ubuntu-latest
     steps:
-    - name: checkout code
-      uses: actions/checkout@v4
-    - name: setup pnpm
-      uses: pnpm/action-setup@v4
-    - name: setup node
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22
-        cache: 'pnpm'
-    - name: exec install
-      run: pnpm install
-    - name: exec build
-      run: pnpm run build
-    - name: info build
-      run: pnpm run infobuild
-      id: info
-    - name: rename dist
-      run: mv dist ${{ steps.info.outputs.name }}
-    - name: zip dist
-      run: zip -r ${{ steps.info.outputs.file }} ${{ steps.info.outputs.name }}
-    - name: create release
-      uses: softprops/action-gh-release@v2
-      with:
-        draft: true
-        name: ${{ steps.info.outputs.version }}
-        tag_name: ${{ steps.info.outputs.version }}
-        body: ${{ steps.info.outputs.version }}
-        files: ${{ steps.info.outputs.file }}
+      - name: checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # mise.toml および package.json の packageManager と揃える
+          version: 12.29.0
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # mise.toml の Node.js 26.15.1 と揃える
+          node-version: 26.15.1
+          cache: pnpm
+      - name: exec install
+        run: pnpm install --frozen-lockfile
+      - name: exec lint
+        run: pnpm run lint
+      - name: exec typecheck
+        run: pnpm run typecheck
+      - name: exec test
+        run: pnpm run test
+      - name: exec audit
+        run: pnpm run audit
+
+  release:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # mise.toml および package.json の packageManager と揃える
+          version: 12.29.0
+      - name: setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # mise.toml の Node.js 26.15.1 と揃える
+          node-version: 26.15.1
+          cache: pnpm
+      - name: exec install
+        run: pnpm install --frozen-lockfile
+      - name: exec build
+        run: pnpm run build
+      - name: read package info
+        id: info
+        run: |
+          node --input-type=module <<'EOF'
+          import { appendFileSync, readFileSync } from "node:fs"
+
+          const pkg = JSON.parse(readFileSync("package.json", "utf8"))
+          const output = process.env.GITHUB_OUTPUT
+          if (!output) {
+            throw new Error("GITHUB_OUTPUT が未設定です")
+          }
+          appendFileSync(
+            output,
+            `name=${pkg.name}\nversion=v${pkg.version}\nfile=${pkg.name}_v${pkg.version}.zip\n`,
+          )
+          EOF
+      - name: rename dist
+        run: mv dist "${{ steps.info.outputs.name }}"
+      - name: zip dist
+        run: zip -r "${{ steps.info.outputs.file }}" "${{ steps.info.outputs.name }}"
+      - name: create release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          draft: true
+          name: ${{ steps.info.outputs.version }}
+          tag_name: ${{ steps.info.outputs.version }}
+          body: ${{ steps.info.outputs.version }}
+          files: ${{ steps.info.outputs.file }}

@@ -1,7 +1,6 @@
-# mahjongpretty
+# onecomme-mahjong-plugin
 
-![mahjongpretty](./docs/mahjongpretty.png)
-
+![onecomme-mahjong-plugin](./docs/onecomme-mahjong-plugin.png)
 
 ## Description
 
@@ -9,25 +8,24 @@
 
 兼、わんコメプラグインのプロジェクトサンプル
 
+変換ルールは [docs/convert-rule.md](./docs/convert-rule.md) にまとめています。
 
 ## Requirement
 
-| Application | Version |
-|---|---|
-| Node.js | v22.0+ |
-| pnpm | v9.0+ |
-| わんコメ | v5.2+ (v6.0+で動作確認) |
-
+| Application | Version                               |
+| ----------- | ------------------------------------- |
+| Node.js     | v26.15.1 (mise.toml)                  |
+| pnpm        | v12.29.0 (mise.toml / packageManager) |
+| わんコメ    | v9.0+ (v9.1で動作確認)                |
 
 ## Development
 
-| Tool | Purpose |
-|---|---|
-| vite | build |
-| biome | lint, fmt |
-| vitest | test |
-| gh-actions | ci, cd |
-
+| Tool       | Purpose   |
+| ---------- | --------- |
+| vite       | build     |
+| biome      | lint, fmt |
+| vitest     | test      |
+| gh-actions | ci, cd    |
 
 ## License
 
