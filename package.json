@@ -1,25 +1,30 @@
 {
-  "name": "@mahjongpretty/mahjongpretty",
+  "name": "onecomme-mahjong-plugin",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
-    "build": "pnpm run --filter \"*\" build",
-    "postbuild": "tsx ./scripts/postbuild.ts",
-    "infobuild": "tsx ./scripts/infobuild.ts",
-    "test": "pnpm run --filter \"*\" test",
+    "build": "vite build",
+    "postbuild": "node scripts/postbuild.ts",
+    "test": "vitest run",
     "lint": "biome ci",
-    "fmt": "biome check --fix --unsafe"
+    "fmt": "biome check --fix --unsafe",
+    "typecheck": "tsc --noEmit",
+    "audit": "pnpm audit --audit-level=moderate"
   },
-  "packageManager": "pnpm@9.13.2",
+  "packageManager": "pnpm@12.29.0",
   "dependencies": {
-    "@actions/core": "^1.11.1",
-    "@mahjongpretty/core": "workspace:*",
-    "fs-extra": "^11.2.0",
-    "mustache": "^4.2.0"
+    "@onecomme.com/onesdk": "9.2.0-beta.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
-    "@types/fs-extra": "^11.0.4",
+    "@biomejs/biome": "^2.6.11",
+    "@tsconfig/node-ts": "^23.6.5",
+    "@tsconfig/node26": "^26.0.2",
+    "@tsconfig/strictest": "^2.0.9",
     "@types/mustache": "^4.2.5",
-    "tsx": "^4.19.2"
+    "@types/node": "^26.6.12",
+    "mustache": "^4.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

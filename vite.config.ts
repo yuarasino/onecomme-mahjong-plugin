@@ -5,10 +5,12 @@ export default defineConfig({
     lib: {
       entry: "src/plugin.ts",
       formats: ["cjs"],
+      fileName: () => "plugin.js",
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        entryFileNames: "[name].js",
+        entryFileNames: "plugin.js",
+        exports: "auto",
       },
     },
   },

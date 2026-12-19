@@ -1,10 +1,6 @@
-import * as consts from "@mahjongpretty/core/src/consts"
-import { deepCopy } from "@mahjongpretty/core/src/utils"
-import filter from "./filter"
-
-import type { OnePlugin, PluginAPI } from "@onecomme.com/onesdk/types/Plugin"
-
-let m_api: PluginAPI
+import type { OnePlugin } from "@onecomme.com/onesdk/types/Plugin"
+import filter from "./filter.ts"
+import * as consts from "./meta.ts"
 
 const plugin: OnePlugin = {
   name: consts.PLUGIN_NAME_JA,

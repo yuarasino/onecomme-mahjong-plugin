@@ -1,2 +1,16 @@
-packages:
-  - "packages/*"
+# 単一パッケージ構成。packages を省略するとルートパッケージだけが対象になる。
+
+# 公開後 24 時間 (1440 分) はインストールしない。明示すると strict が既定で有効になる。
+minimumReleaseAge: 1440
+
+# 以前のリリースより信頼情報が弱い版の導入を拒否する。
+trustPolicy: no-downgrade
+
+# pnpm 12 は依存のインストールスクリプトを既定で拒否する。必要なものだけ許可する。
+# onlyBuiltDependencies の後継。許可したもの以外のビルドスクリプトは走らない。
+# Vite 8 は Rolldown と lightningcss の事前ビルド済みバイナリを使い、esbuild は不要。
+allowBuilds:
+  # ネイティブバイナリは optionalDependencies で入り、postinstall は存在確認のみ。
+  "@biomejs/biome": false
+  # preinstall はパッケージマネージャ検査 (npx only-allow pnpm) だけで、型と実行には不要。
+  "@onecomme.com/onesdk": false
